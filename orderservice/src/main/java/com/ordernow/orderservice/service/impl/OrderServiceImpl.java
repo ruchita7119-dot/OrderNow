@@ -18,6 +18,7 @@ import com.ordernow.orderservice.entity.Order;
 import com.ordernow.orderservice.entity.OrderStatus;
 import com.ordernow.orderservice.entity.PaymentMethod;
 import com.ordernow.orderservice.entity.PaymentStatus;
+import com.ordernow.orderservice.exception.DownstreamServiceUnavailableException;
 import com.ordernow.orderservice.exception.ResourceNotFoundException;
 import com.ordernow.orderservice.mapper.OrderMapper;
 import com.ordernow.orderservice.repository.OrderRepository;
@@ -68,16 +69,20 @@ public class OrderServiceImpl implements OrderService {
         try {
             UserResponse user = userClient.getUserById(userId);
 
-            if (user == null || user.getId() == null) {
+            if (user == null || user.getId() == null || !userId.equals(user.getId())) {
                 throw new ResourceNotFoundException(
                         "User not found with id: " + userId);
             }
 
         } catch (ResourceNotFoundException ex) {
             throw ex;
+
+        } catch (DownstreamServiceUnavailableException ex) {
+            throw ex;
+
         } catch (Exception ex) {
-            throw new ResourceNotFoundException(
-                    "Unable to find user with id: " + userId);
+            throw new RuntimeException(
+                    "Unexpected error while validating user: " + userId, ex);
         }
     }
 
@@ -98,11 +103,16 @@ public class OrderServiceImpl implements OrderService {
 
         } catch (ResourceNotFoundException ex) {
             throw ex;
+
+        } catch (DownstreamServiceUnavailableException ex) {
+            throw ex;
+
         } catch (IllegalArgumentException ex) {
             throw ex;
+
         } catch (Exception ex) {
             throw new RuntimeException(
-                    "Hotel service call failed: " + ex.getMessage(), ex);
+                    "Unexpected error while validating hotel: " + hotelId, ex);
         }
     }
 

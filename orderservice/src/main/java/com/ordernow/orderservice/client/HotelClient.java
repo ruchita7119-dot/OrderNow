@@ -5,9 +5,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
 @FeignClient(
-        name = "hotelservice",
-        url = "${hotel.service.url}"
-)
+	    name = "hotelservice",
+	    contextId = "hotelClient",
+	    url = "${hotel.service.url}",
+	    fallbackFactory = HotelClientFallbackFactory.class
+	)
 public interface HotelClient {
 
     @GetMapping("/api/v1/hotels/{id}")

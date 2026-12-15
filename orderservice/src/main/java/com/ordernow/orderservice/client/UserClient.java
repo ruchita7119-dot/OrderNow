@@ -7,10 +7,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import com.ordernow.orderservice.config.InternalServiceFeignConfig;
 
 @FeignClient(
-    name = "userservice",
-    url = "${user.service.url}",
-    configuration = InternalServiceFeignConfig.class
-)
+	    name = "userservice",
+	    contextId = "userClient",
+	    url = "${user.service.url}",
+	    configuration = InternalServiceFeignConfig.class,
+	    fallbackFactory = UserClientFallbackFactory.class
+	)
 public interface UserClient {
 
     @GetMapping("/internal/api/v1/users/{id}")
